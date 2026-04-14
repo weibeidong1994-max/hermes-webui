@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hermes-webui"
+version = "1.0.0"
+description = "Web UI for Hermes Agent -- browser-based chat interface with session management and configuration"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Nous Research" }]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Topic :: Internet :: WWW/HTTP :: Dynamic Content",
+]
+
+# No hard runtime dependencies -- the static files are self-contained.
+# The __main__.py wrapper needs hermes-agent at runtime, but that is
+# handled via the [standalone] extra so users can install the UI
+# independently and plug it into an existing hermes-agent installation.
+dependencies = []
+
+[project.optional-dependencies]
+# Pull in hermes-agent with the messaging extra (includes aiohttp),
+# enabling the API server platform that serves these static files.
+standalone = ["hermes-agent[messaging]>=0.8.0,<1"]
+dev = [
+    "build>=1.0.0,<2",
+    "twine>=5.0.0,<7",
+]
+
+[tool.setuptools.packages.find]
+include = ["hermes_webui"]
+
+[tool.setuptools.package-data]
+hermes_webui = ["static/**/*"]

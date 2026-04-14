@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hermes Agent</title>
+    <meta name="color-scheme" content="dark light" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <script>
+      // Apply saved theme early to prevent flash of wrong theme
+      (function() {
+        try {
+          var theme = localStorage.getItem('hermes.theme') || 'dark';
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script>
+    <style>
+      /*
+       * Critical CSS for initial load.
+       * Full theme variables come from theme.css (loaded by main.ts via Vite).
+       * These inline styles provide a flash-free fallback using the same variables.
+       */
+      :root {
+        --bg: #08090d;
+        --text: #e2e8f0;
+        --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      }
+      :root[data-theme="light"] {
+        --bg: #f8fafc;
+        --text: #0f172a;
+      }
+      html, body {
+        margin: 0;
+        padding: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--font-sans);
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+      hermes-app {
+        display: flex;
+        width: 100%;
+        height: 100%;
+      }
+    </style>
+    <script type="module" crossorigin src="/ui/assets/main-7nyRyc-9.js"></script>
+    <link rel="stylesheet" crossorigin href="/ui/assets/main-CfCtO4c6.css">
+  </head>
+  <body>
+    <hermes-app></hermes-app>
+  </body>
+</html>

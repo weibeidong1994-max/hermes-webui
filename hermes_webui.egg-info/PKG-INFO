@@ -1,0 +1,170 @@
+Metadata-Version: 2.4
+Name: hermes-webui
+Version: 1.0.0
+Summary: Web UI for Hermes Agent -- browser-based chat interface with session management and configuration
+Author: Nous Research
+License: MIT
+Classifier: Programming Language :: Python :: 3
+Classifier: License :: OSI Approved :: MIT License
+Classifier: Operating System :: OS Independent
+Classifier: Topic :: Internet :: WWW/HTTP :: Dynamic Content
+Requires-Python: >=3.11
+Description-Content-Type: text/markdown
+Provides-Extra: standalone
+Requires-Dist: hermes-agent[messaging]<1,>=0.8.0; extra == "standalone"
+Provides-Extra: dev
+Requires-Dist: build<2,>=1.0.0; extra == "dev"
+Requires-Dist: twine<7,>=5.0.0; extra == "dev"
+
+# Hermes WebUI
+
+Hermes Agent 的浏览器界面 -- 基于 Lit 3 构建的单页应用，支持对话管理、流式响应（SSE）和配置管理。
+
+## 安装
+
+### 方式一：从源码安装（开发者）
+
+```bash
+# 1. 构建 frontend
+cd webui
+bash build_package.sh
+
+# 2. 安装 Python 包
+pip install .
+```
+
+### 方式二：从 Wheel 安装（用户）
+
+```bash
+# 仅安装 WebUI（需要已有 hermes-agent 环境）
+pip install hermes-webui
+
+# 或者一步到位安装 WebUI + Hermes Agent
+pip install hermes-webui[standalone]
+```
+
+### 方式三：从 PyPI 安装（发布后）
+
+```bash
+pip install hermes-webui
+```
+
+## 使用
+
+### 集成到 Hermes Agent
+
+安装后，WebUI 会自动生效。启动 Hermes 时使用 `api_server` 平台：
+
+```bash
+hermes --platform api_server
+```
+
+然后访问 http://127.0.0.1:8642/ui/
+
+### 独立启动
+
+```bash
+python -m hermes_webui
+```
+
+> 注意：此命令需要安装 `hermes-agent[messaging]`。如果未安装，会提示安装方法。
+
+## 开发
+
+### 环境准备
+
+```bash
+cd webui
+npm install
+```
+
+### 开发模式（热更新）
+
+```bash
+npm run dev
+# 访问 http://localhost:3000/ui/
+# API 请求自动代理到 localhost:8642（需先启动 hermes --platform api_server）
+```
+
+### 构建前端
+
+```bash
+npm run build
+```
+
+### 构建 Python 包
+
+```bash
+bash build_package.sh        # 构建前端 + 复制到 static/
+pip install .                # 本地安装
+# 或者构建 wheel：
+pip wheel . -w dist_python/
+```
+
+## 工作原理
+
+### 与 hermes-agent 的集成
+
+`gateway/platforms/api_server.py` 通过两种模式发现 WebUI 静态文件：
+
+1. **开发模式**：直接从 `webui/dist/` 读取构建产物（路径相对于 gateway 源码）
+2. **生产模式**：通过 `import hermes_webui` 找到 `hermes_webui/static/` 目录
+
+因此，安装 `hermes-webui` 包后，Hermes Agent 的 API Server 会自动发现并服务 WebUI 静态文件，无需额外配置。
+
+### API 端点
+
+WebUI 前端调用以下 API 端点（均由 `api_server.py` 提供）：
+
+| 端点 | 方法 | 说明 |
+|------|------|------|
+| `/v1/chat/completions` | POST | 对话（SSE 流式响应） |
+| `/v1/models` | GET | 获取可用模型列表 |
+| `/api/sessions` | GET | 获取会话列表 |
+| `/api/sessions/{id}` | GET/DELETE | 获取/删除会话 |
+| `/api/sessions/{id}/messages` | GET | 获取会话消息 |
+| `/api/config` | GET/PATCH | 获取/更新配置 |
+
+### 技术栈
+
+| 层级 | 技术 | 用途 |
+|------|------|------|
+| 前端框架 | Lit 3.2 | Web Components |
+| 构建工具 | Vite 5.4 | 开发服务器 + 生产构建 |
+| 语言 | TypeScript 5.6 | 类型安全 |
+| Markdown | marked 14.0 | 消息渲染 |
+| 代码高亮 | highlight.js 11.10 | 代码块渲染 |
+| 后端 | aiohttp | Hermes Agent 内置 HTTP 服务器 |
+
+## 目录结构
+
+```
+webui/
+├── hermes_webui/          # Python 包
+│   ├── __init__.py        # 包元数据 + get_static_dir()
+│   ├── __main__.py        # python -m hermes_webui 入口
+│   └── static/            # 构建产物（由 build_package.sh 生成）
+├── src/                   # TypeScript 前端源码
+│   ├── app.ts             # 主应用组件
+│   ├── main.ts            # 入口
+│   ├── components/        # UI 组件
+│   ├── services/          # API 服务层
+│   └── styles/            # 样式
+├── dist/                  # Vite 构建输出（开发用）
+├── pyproject.toml         # Python 包配置
+├── package.json           # npm 前端配置
+├── vite.config.ts         # Vite 配置
+├── build_package.sh       # 构建脚本
+└── README.md              # 本文件
+```
+
+## 常见问题
+
+**Q: 安装后 WebUI 不显示？**
+A: 确保 `hermes_webui/static/` 目录中有构建产物。如果是手动安装，先运行 `bash build_package.sh`。
+
+**Q: 如何更新 WebUI？**
+A: 拉取最新代码后，重新运行 `bash build_package.sh && pip install .`。
+
+**Q: 可以不安装 hermes-agent 单独使用吗？**
+A: 不行。WebUI 需要 Hermes Agent 的 API Server 来提供后端服务。安装 `hermes-webui[standalone]` 会同时安装所需依赖。

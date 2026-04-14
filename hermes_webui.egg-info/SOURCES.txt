@@ -1,0 +1,14 @@
+README.md
+pyproject.toml
+hermes_webui/__init__.py
+hermes_webui/__main__.py
+hermes_webui.egg-info/PKG-INFO
+hermes_webui.egg-info/SOURCES.txt
+hermes_webui.egg-info/dependency_links.txt
+hermes_webui.egg-info/requires.txt
+hermes_webui.egg-info/top_level.txt
+hermes_webui/static/favicon.svg
+hermes_webui/static/index.html
+hermes_webui/static/assets/main-7nyRyc-9.js
+hermes_webui/static/assets/main-7nyRyc-9.js.map
+hermes_webui/static/assets/main-CfCtO4c6.css
